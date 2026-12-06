@@ -60,10 +60,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .man{display:flex;gap:8px;align-items:stretch}
 .man+.man{margin-top:10px}
 .felt{height:8px;background:var(--felt);box-shadow:inset 0 2px 3px #0008;border-radius:2px}
-.pre{display:flex;gap:2px;flex:0 0 auto;width:clamp(130px,17%,200px)}
+.pre{display:flex;gap:2px;flex:0 0 auto;width:clamp(96px,13%,150px)}
 .pre button{flex:1;border:0;border-radius:0 0 3px 3px;cursor:pointer;background:linear-gradient(#2a2420,#0c0a09 85%);color:#efe6da;
   font:700 11px Archivo,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-shadow:inset 0 -3px 0 #ffffff14}
-.pre button.wide{flex:2.2}
+.wsp{margin-left:auto;min-height:44px;padding:0 18px;border:2px solid var(--amber);border-radius:22px;cursor:pointer;background:transparent;color:var(--amber);
+  font:700 15px/1 Archivo,sans-serif;letter-spacing:.12em;font-style:normal}
+.wsp[aria-pressed=true]{background:var(--amber);color:#1d1510;box-shadow:0 0 14px #ffb43a88}
 .pre button[aria-pressed=true]{background:linear-gradient(#0c0a09,#000);color:var(--amber)}
 .pre.lo{visibility:hidden}
 .kb{position:relative;display:flex;flex:1;user-select:none;touch-action:none;height:clamp(110px,15vw,160px)}
@@ -83,7 +85,7 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius
 #start{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0c0806d9;border-radius:6px;color:var(--ivory);
   font:400 26px "DM Serif Display",serif;border:0;cursor:pointer;width:100%}
 #start[hidden]{display:none}
-@media(max-width:700px){.db{width:24px;height:120px}.db .knob{height:24px;font-size:8px}.bars{gap:3px}.key b{display:none}.pre{width:104px}}
+@media(max-width:700px){.db{width:24px;height:120px}.db .knob{height:24px;font-size:8px}.bars{gap:3px}.key b{display:none}.pre{width:72px}}
 @media(prefers-reduced-motion:reduce){.tab,.db .shaft{transition:none}}
 </style>
 </head>
@@ -93,7 +95,7 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius
   <p class="lede">A spinet tonewheel organ in the spirit of the 1960s Hammond M-102, synthesised live in your browser: 91 spinning tone wheels, drawbars, touch percussion, scanner vibrato and chorus, spring reverb and an optional rotary speaker.</p>
   <div class="org">
     <div class="panel">
-      <div class="badge"><span class="lamp" id="lamp"></span>Jammond</div>
+      <div class="badge"><span class="lamp" id="lamp"></span>Jammond<button class="wsp" id="wsp" aria-pressed="false" title="The organ sound of “A Whiter Shade of Pale” (key 7)">WSP</button></div>
       <div class="row">
         <div class="sec"><h2>Upper drawbars</h2><div class="bars" id="dbU"></div><div class="reg" id="regU"></div></div>
         <div class="sec"><h2>Percussion</h2><div class="tabs" id="perc"></div></div>
@@ -172,7 +174,8 @@ $('vib').innerHTML=tab('vu','Vib upper',1)+tab('vl','Vib lower',1);
 $('vc').innerHTML=VC.map((v,i)=>`<button data-v="${i}" aria-pressed="false">${v}</button>`).join('');
 $('rot').innerHTML=['Off','Slow','Fast'].map((v,i)=>`<button data-r="${i}" aria-pressed="false">${v}</button>`).join('');
 $('ck').innerHTML=`<button data-k="u" aria-pressed="false">Upper</button><button data-k="l" aria-pressed="false">Lower</button>`;
-$('pre').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}" title="${p.n}: ${p.u}" aria-label="Preset ${i+1}: ${p.n}" aria-pressed="false"${p.label?' class="wide"':''}>${p.label||i+1}</button>`).join('');
+$('pre').innerHTML=PRESETS.filter(p=>!p.label).map((p,i)=>`<button data-p="${i}" title="${p.n}: ${p.u}" aria-label="Preset ${i+1}: ${p.n}" aria-pressed="false">${i+1}</button>`).join('');
+const WSP=PRESETS.findIndex(p=>p.label==='WSP');$('wsp').addEventListener('click',()=>preset(WSP));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.t]=!st[b.dataset.t];changed()}));
 $('vc').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.vc=+b.dataset.v;changed()}});
 $('rot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.rot=+b.dataset.r;changed()}});
@@ -207,6 +210,7 @@ function show(){
   document.querySelectorAll('#rot button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.rot));
   document.querySelectorAll('#ck button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.ck));
   const u=st.u.join('');document.querySelectorAll('#pre button').forEach((b,i)=>b.setAttribute('aria-pressed',PRESETS[i].u===u));
+  $('wsp').setAttribute('aria-pressed',PRESETS[WSP].u===u);
   const lo=BASE[st.ck]+12*st.shift;$('octO').textContent=nm(lo)+'–'+nm(lo+17);
   $('octDn').disabled=st.shift<=-SH;$('octUp').disabled=st.shift>=SH;
   for(const id of['swell','vol','pvol','rev','drive','click'])$(id+'O').textContent=Math.round($(id).value*100)+'%';

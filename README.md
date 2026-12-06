@@ -13,7 +13,7 @@ Open `index.html` in Chrome, click **Click Start to spin up the tone wheels**, a
 - Scanner-style vibrato and chorus (V1–V3, C1–C3) switchable per manual
 - Key click, tube-style drive, spring reverb, swell pedal, pedal volume, and an optional rotary speaker with slow and fast speeds that speed up and slow down gradually
 - Six preset keys (`1`–`6`): Mellow, Jazz, Rock, Ballad, Bright and Full
-- A **WSP** preset key (`7`) for the "A Whiter Shade of Pale" sound. It uses Matthew Fisher's registration as he described it to Larry Pennisi in 2003: upper 68 8600 000 with percussion on, soft, slow and second harmonic. It adds Pennisi's estimate for the lower manual (about 00 4430 000), no vibrato, a slow rotary speaker and plenty of reverb ([source](https://procolharum.com/awsop_reg-cerdes.htm)).
+- A **WSP** button at the top of the control panel (or key `7`) for the "A Whiter Shade of Pale" sound. It uses Matthew Fisher's registration as he described it to Larry Pennisi in 2003: upper 68 8600 000 with percussion on, soft, slow and second harmonic. It adds Pennisi's estimate for the lower manual (about 00 4430 000), no vibrato, a slow rotary speaker and plenty of reverb ([source](https://procolharum.com/awsop_reg-cerdes.htm)).
 - Mouse and multi-touch play, computer keyboard (`A`–`'` white keys, `W E T Y U O P` black keys, `Z`/`X` octave, `M` swap manual, `R` rotary), and Web MIDI: channel 1 upper, 2 lower, 3 pedals; CC 7/11 swell; the mod wheel switches the rotary speed
 
 ## Accuracy notes
