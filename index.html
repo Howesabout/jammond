@@ -63,6 +63,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .pre{display:flex;gap:2px;flex:0 0 auto;width:clamp(96px,13%,150px)}
 .pre button{flex:1;border:0;border-radius:0 0 3px 3px;cursor:pointer;background:linear-gradient(#2a2420,#0c0a09 85%);color:#efe6da;
   font:700 11px Archivo,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-shadow:inset 0 -3px 0 #ffffff14}
+.pwr{min-height:44px;min-width:64px;padding:0 14px;border:0;border-radius:6px;cursor:pointer;font:700 14px/1 Archivo,sans-serif;font-style:normal;
+  letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(#3a3330,#1c1816);color:#a99c86;box-shadow:0 3px 0 #000,inset 0 1px 0 #ffffff1a}
+.pwr[aria-pressed=true]{background:linear-gradient(#c43a2a,#8e1b1b);color:#fbeee2;transform:translateY(2px);box-shadow:0 1px 0 #000,0 0 10px #c43a2a66}
 .wsp{margin-left:auto;min-height:44px;padding:0 18px;border:2px solid var(--amber);border-radius:22px;cursor:pointer;background:transparent;color:var(--amber);
   font:700 15px/1 Archivo,sans-serif;letter-spacing:.12em;font-style:normal}
 .wsp[aria-pressed=true]{background:var(--amber);color:#1d1510;box-shadow:0 0 14px #ffb43a88}
@@ -95,7 +98,7 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius
   <p class="lede">A spinet tonewheel organ in the spirit of the 1960s Hammond M-102, synthesised live in your browser: 91 spinning tone wheels, drawbars, touch percussion, scanner vibrato and chorus, spring reverb and an optional rotary speaker.</p>
   <div class="org">
     <div class="panel">
-      <div class="badge"><span class="lamp" id="lamp"></span>Jammond<button class="wsp" id="wsp" aria-pressed="false" title="The organ sound of “A Whiter Shade of Pale” (key 7)">WSP</button></div>
+      <div class="badge"><span class="lamp" id="lamp"></span>Jammond<button class="pwr" id="pwr" aria-pressed="false" aria-label="Power">Off</button><button class="wsp" id="wsp" aria-pressed="false" title="The organ sound of “A Whiter Shade of Pale” (key 7)">WSP</button></div>
       <div class="row">
         <div class="sec"><h2>Upper drawbars</h2><div class="bars" id="dbU"></div><div class="reg" id="regU"></div></div>
         <div class="sec"><h2>Percussion</h2><div class="tabs" id="perc"></div></div>
@@ -225,7 +228,9 @@ function filt(type,f,q=.7){const b=ctx.createBiquadFilter();b.type=type;b.freque
 function wheelHz(w){ // tone wheels 1–84 from the gear table; 85–91 run an octave above 73–79
   if(w>84)return wheelHz(w-12)*2;
   const i=w-1,teeth=2**(Math.floor(i/12)+1);return 20*teeth*RATIO[i%12]}
+let off=false;   // switched off with the power switch: keys stay silent until it's switched on again
 function init(){
+  if(off)return;
   if(ctx){ctx.resume();return}
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
@@ -260,7 +265,18 @@ function init(){
   ctx.onstatechange=motor;motor();
   for(const v of voices.values())contacts(v);
 }
-function motor(){const r=ctx.state==='running';$('lamp').classList.toggle('on',r);$('start').hidden=r}
+function motor(){const r=!!ctx&&ctx.state==='running'&&!off;$('lamp').classList.toggle('on',r);$('start').hidden=r;
+  $('start').textContent=off?'The organ is off. Click to switch it on':'Click Start to spin up the tone wheels';
+  $('pwr').setAttribute('aria-pressed',r);$('pwr').textContent=r?'On':'Off'}
+// the tone-wheel motor running up to speed, or coasting down
+function spin(up){const n=ctx.currentTime;for(let w=1;w<=91;w++){const f=wheelHz(w),p=wheels[w].frequency;
+  p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.exponentialRampToValueAtTime(up?f:f*.25,n+(up?1.4:1.1))}}
+function powerOn(){off=false;if(!ctx){init();return}ctx.resume();spin(true);applyControls();motor()}
+function powerOff(){
+  if(!ctx||off)return;[...voices.values()].forEach(v=>noteOff(v.man,v.m));down.clear();ptr.clear();
+  off=true;master.gain.setTargetAtTime(0,ctx.currentTime,.25);spin(false);motor();
+  setTimeout(()=>{if(off)ctx.suspend()},1300);   // suspended, the page makes no sound at all, not even the wheels' hum
+}
 // a rotary cabinet: a horn (treble, fast, with Doppler) and a drum (bass, slower), each speeding up and slowing down with inertia
 function rotary(input){
   const out=ctx.createChannelMerger(2),L=gain(1),R=gain(1);L.connect(out,0,0);R.connect(out,0,1);
@@ -289,7 +305,7 @@ function applyControls(){
   if(!ctx)return;const n=ctx.currentTime,T=(p,v,tc=.03)=>p.setTargetAtTime(v,n,tc);
   for(const man of['u','l'])st[man].forEach((v,i)=>T(bus[man][i].gain,(man==='u'&&i===8&&st.perc?0:dbLevel(v))*.07));  // percussion borrows the 1′ drawbar
   T(upDraw.gain,st.perc&&!st.soft?.7:1);           // normal-volume percussion takes a little from the drawbars
-  T(swellG.gain,.12+.88*+$('swell').value);T(master.gain,+$('vol').value);T(pedBus.gain,+$('pvol').value*1.1);
+  T(swellG.gain,.12+.88*+$('swell').value);T(master.gain,off?0:+$('vol').value);T(pedBus.gain,+$('pvol').value*1.1);
   T(revSend.gain,+$('rev').value*.9);
   const dr=+$('drive').value;if(dr!==lastDrive){shaper.curve=driveCurve(dr);lastDrive=dr;T(pre.gain,.7+dr*.8)}
   const vc=st.vc%3,ch=st.vc>=3;T(scanDel._depth.gain,[.00025,.0005,.001][vc]);T(chorusDry.gain,ch?.8:0);
@@ -328,7 +344,7 @@ function uncontact(v){
 }
 // src names who is holding the key ('p'+pointerId, 'k'+key code, 'midi'), so one input letting go doesn't stop another
 function noteOn(man,m,src){
-  const[lo,hi]=RANGE[man];if(m<lo||m>hi)return;
+  const[lo,hi]=RANGE[man];if(off||m<lo||m>hi)return;
   const k=man+m,held=voices.get(k);if(held){held.by.add(src);return}
   const v={man,m,by:new Set([src]),el:KEYS[man].get(m),g:[]};voices.set(k,v);v.el?.classList.add('on');
   if(ctx)contacts(v);
@@ -341,7 +357,8 @@ function noteOff(man,m,src){
 }
 
 /* ---- Input: pointer ---- */
-$('start').addEventListener('click',init);
+$('start').addEventListener('click',powerOn);
+$('pwr').addEventListener('click',()=>off||!ctx||ctx.state!=='running'?powerOn():powerOff());
 const ptr=new Map();
 for(const el of[$('kbU'),$('kbL'),$('pb')]){
   el.addEventListener('pointerdown',e=>{init();try{el.setPointerCapture(e.pointerId)}catch(x){}move(e)});
