@@ -60,9 +60,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .man{display:flex;gap:8px;align-items:stretch}
 .man+.man{margin-top:10px}
 .felt{height:8px;background:var(--felt);box-shadow:inset 0 2px 3px #0008;border-radius:2px}
-.pre{display:flex;gap:2px;flex:0 0 auto;width:clamp(96px,13%,150px)}
+.pre{display:flex;gap:2px;flex:0 0 auto;width:clamp(130px,17%,200px)}
 .pre button{flex:1;border:0;border-radius:0 0 3px 3px;cursor:pointer;background:linear-gradient(#2a2420,#0c0a09 85%);color:#efe6da;
   font:700 11px Archivo,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-shadow:inset 0 -3px 0 #ffffff14}
+.pre button.wide{flex:2.2}
 .pre button[aria-pressed=true]{background:linear-gradient(#0c0a09,#000);color:var(--amber)}
 .pre.lo{visibility:hidden}
 .kb{position:relative;display:flex;flex:1;user-select:none;touch-action:none;height:clamp(110px,15vw,160px)}
@@ -82,7 +83,7 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius
 #start{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0c0806d9;border-radius:6px;color:var(--ivory);
   font:400 26px "DM Serif Display",serif;border:0;cursor:pointer;width:100%}
 #start[hidden]{display:none}
-@media(max-width:700px){.db{width:24px;height:120px}.db .knob{height:24px;font-size:8px}.bars{gap:3px}.key b{display:none}.pre{width:72px}}
+@media(max-width:700px){.db{width:24px;height:120px}.db .knob{height:24px;font-size:8px}.bars{gap:3px}.key b{display:none}.pre{width:104px}}
 @media(prefers-reduced-motion:reduce){.tab,.db .shaft{transition:none}}
 </style>
 </head>
@@ -123,7 +124,7 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius
   </div>
   <div class="help">
     <div><h2>Drawbars</h2>Each drawbar adds one pipe-length of sine tone, from 16′ (an octave below) to 1′ (three octaves above). Drag them down to pull them out, or focus one and use the arrow keys or <kbd>0</kbd>–<kbd>8</kbd>. The numbers under each set are the classic registration code.</div>
-    <div><h2>Play</h2>Click or touch both manuals and the pedals. Computer keys <kbd>A</kbd>–<kbd>'</kbd> and <kbd>W E T Y U O P</kbd> play the manual you choose; <kbd>Z</kbd>/<kbd>X</kbd> move an octave and <kbd>M</kbd> swaps manual. The reverse-coloured keys left of the upper manual are presets <kbd>1</kbd>–<kbd>6</kbd>; <kbd>R</kbd> cycles the rotary speaker.</div>
+    <div><h2>Play</h2>Click or touch both manuals and the pedals. Computer keys <kbd>A</kbd>–<kbd>'</kbd> and <kbd>W E T Y U O P</kbd> play the manual you choose; <kbd>Z</kbd>/<kbd>X</kbd> move an octave and <kbd>M</kbd> swaps manual. The reverse-coloured keys left of the upper manual are presets <kbd>1</kbd>–<kbd>6</kbd>, and <b>WSP</b> (<kbd>7</kbd>) sets up the whole organ for the sound of “A Whiter Shade of Pale”; <kbd>R</kbd> cycles the rotary speaker.</div>
     <div><h2>MIDI</h2>In Chrome, channel 1 plays the upper manual (notes below F3 fall to the lower one), channel 2 the lower and channel 3 the pedals. The expression pedal (CC 11 or 7) works the swell and the mod wheel switches the rotary speaker between slow and fast.</div>
   </div>
 </main>
@@ -135,7 +136,10 @@ const ULO=53,UHI=96,LLO=41,LHI=84,PLO=36,PHI=48;   // upper F3–C7, lower F2–
 const FEET=['16′','5⅓′','8′','4′','2⅔′','2′','1⅗′','1⅓′','1′'],OFF=[-12,7,0,12,19,24,28,31,36],COL=['br','br','wh','wh','bk','wh','bk','bk','wh'];
 // gear ratios of the twelve tone-wheel pairs (C … B); a wheel's frequency is 20 rev/s × teeth × ratio
 const RATIO=[85/104,71/82,67/73,105/108,103/100,84/77,74/64,98/80,96/74,88/64,67/46,108/70];
-const PRESETS=[{n:'Mellow',u:'008600000'},{n:'Jazz',u:'888000000'},{n:'Rock',u:'888800000'},{n:'Ballad',u:'838000000'},{n:'Bright',u:'808008008'},{n:'Full',u:'888888888'}];
+const PRESETS=[{n:'Mellow',u:'008600000'},{n:'Jazz',u:'888000000'},{n:'Rock',u:'888800000'},{n:'Ballad',u:'838000000'},{n:'Bright',u:'808008008'},{n:'Full',u:'888888888'},
+  // after Matthew Fisher's registration for "A Whiter Shade of Pale" (as told to Larry Pennisi, 2003):
+  // upper 68 8600 000 with percussion on, soft, slow, second; lower about 00 4430 000; slow rotary and a big room
+  {n:'Whiter Shade of Pale',label:'WSP',u:'688600000',l:'004430000',perc:true,soft:true,fast:false,third:false,vu:false,vl:false,rot:1,rev:.55}];
 const VC=['V1','V2','V3','C1','C2','C3'];
 const KEYMAP=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon','Quote'];
 const BASE={u:60,l:48},SH=1;
@@ -168,13 +172,17 @@ $('vib').innerHTML=tab('vu','Vib upper',1)+tab('vl','Vib lower',1);
 $('vc').innerHTML=VC.map((v,i)=>`<button data-v="${i}" aria-pressed="false">${v}</button>`).join('');
 $('rot').innerHTML=['Off','Slow','Fast'].map((v,i)=>`<button data-r="${i}" aria-pressed="false">${v}</button>`).join('');
 $('ck').innerHTML=`<button data-k="u" aria-pressed="false">Upper</button><button data-k="l" aria-pressed="false">Lower</button>`;
-$('pre').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}" title="${p.n}: ${p.u}" aria-label="Preset ${i+1}: ${p.n}" aria-pressed="false">${i+1}</button>`).join('');
+$('pre').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}" title="${p.n}: ${p.u}" aria-label="Preset ${i+1}: ${p.n}" aria-pressed="false"${p.label?' class="wide"':''}>${p.label||i+1}</button>`).join('');
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.t]=!st[b.dataset.t];changed()}));
 $('vc').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.vc=+b.dataset.v;changed()}});
 $('rot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.rot=+b.dataset.r;changed()}});
 $('ck').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCk(b.dataset.k)});
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)preset(+b.dataset.p)});
-function preset(i){st.u=[...PRESETS[i].u].map(Number);changed()}
+// a preset always sets the upper drawbars; the WSP one also sets the lower drawbars, percussion, vibrato, rotary and reverb
+function preset(i){const p=PRESETS[i];st.u=[...p.u].map(Number);if(p.l)st.l=[...p.l].map(Number);
+  for(const k of['perc','soft','fast','third','vu','vl','rot'])if(k in p)st[k]=p[k];
+  if('rev' in p){$('rev').value=p.rev;save('rev',p.rev)}
+  changed()}
 
 function keys(el,lo,hi,man){
   const whites=[],map=new Map();for(let m=lo;m<=hi;m++)if(!isBlack(m))whites.push(m);
