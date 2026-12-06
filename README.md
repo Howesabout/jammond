@@ -6,7 +6,7 @@ Open `index.html` in Chrome, click **Click Start to spin up the tone wheels**, a
 
 ## Features
 
-- 91 tone wheels, always turning, tuned from the real gear ratios (so slightly off equal temperament), with foldback at the top and bottom and a faint leakage hum. The wheels spin up from a standstill when you start.
+- 91 tone wheels, always turning, tuned from the real gear ratios (so slightly off equal temperament), with foldback at the top and bottom. A "Wheel leakage" switch (off by default) adds the faint hum of every wheel leaking into the output. The wheels spin up from a standstill when you start.
 - Two 44-note manuals (upper F3–C7, lower F2–C6) and a 13-note pedalboard, as on the M-100 series spinets
 - Nine drawbars for each manual (16′ to 1′), dragged down like the real ones or set from the keyboard, with the registration code shown underneath
 - Touch percussion on the upper manual: on, soft, fast and third, single-triggered, and borrowing the 1′ drawbar
