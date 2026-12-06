@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jammond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Archivo:wght@400;600;700&display=swap">
+<style>
+/* VOICE: smoky, warm, a bit cool — a 1960s spinet tonewheel organ you can sit down and play now.
+   IDEA: a walnut spinet: black control panel with drawbars and tilt tabs, red felt under two short manuals, a 13-note pedalboard.
+   PICTURE: the whole instrument, drawbars large enough to pull, keys large enough to play.
+   COLOUR and TYPE: walnut #3a2416, panel black #141110, felt red #8e1b1b, ivory #f3ecdc, amber lamp #ffb43a; DM Serif Display + Archivo.
+   LAYOUT: modest title, then the organ full width; help text beneath. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ebe5da,#131110);--ink:light-dark(#1d1510,#efe6da);--mute:light-dark(#5d5148,#b4a698);
+  --wal:#3a2416;--wal2:#53331d;--blk:#141110;--felt:#8e1b1b;--ivory:#f3ecdc;--amber:#ffb43a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,48px) max(4vw,12px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(36px,5.4vw,60px)/1 "DM Serif Display",serif;margin:0 0 6px}
+.lede{margin:0 0 20px;color:var(--mute);max-width:66ch}
+.org{background:repeating-linear-gradient(92deg,#ffffff05 0 3px,transparent 3px 11px),linear-gradient(var(--wal2),var(--wal) 40%,#24150c);
+  border-radius:12px;padding:14px clamp(10px,2vw,26px) 22px;box-shadow:0 24px 40px -18px #000a,inset 0 2px 0 #ffffff1c;color:var(--ivory)}
+.panel{background:linear-gradient(#211c19,var(--blk));border-radius:6px;padding:12px 14px 14px;box-shadow:inset 0 2px 6px #000,0 2px 0 #ffffff12}
+.badge{display:flex;align-items:center;gap:10px;font:italic 400 28px/1 "DM Serif Display",serif;color:#e9dcc0;margin-bottom:10px}
+.lamp{width:13px;height:13px;border-radius:50%;background:#4a3010;box-shadow:inset 0 1px 2px #0008}
+.lamp.on{background:var(--amber);box-shadow:0 0 10px var(--amber),inset 0 -2px 3px #0004}
+.row{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-start}
+.sec h2{font:600 11px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#bfae92;margin:0 0 8px}
+.sec .reg{font:600 12px ui-monospace,Consolas,monospace;color:#8f8270;margin-top:4px;letter-spacing:.05em}
+.bars{display:flex;gap:6px}
+.db{width:30px;height:150px;position:relative;cursor:ns-resize;touch-action:none;outline:none}
+.db .slotl{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#000;border-radius:3px}
+.db .shaft{position:absolute;left:50%;top:0;width:12px;margin-left:-6px;border-radius:0 0 2px 2px;
+  background:repeating-linear-gradient(#e8dfcc 0 14px,#2a221c 14px 15px);transition:height .05s}
+.db .knob{position:absolute;left:0;right:0;height:30px;border-radius:5px 5px 7px 7px;display:grid;place-items:center;
+  font:700 10px/1 Archivo,sans-serif;box-shadow:0 3px 4px #000a,inset 0 2px 0 #ffffff40}
+.db.br .knob{background:linear-gradient(#8a5a36,#5b3820);color:#f3e6d2}
+.db.wh .knob{background:linear-gradient(#fbf6ea,#d8cfbc);color:#1d1510}
+.db.bk .knob{background:linear-gradient(#3b3532,#141110);color:#efe6da}
+.db:focus-visible .knob{outline:3px solid var(--amber);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;max-width:240px}
+.tab{min-width:52px;min-height:44px;padding:4px 6px;border:0;border-radius:4px 4px 2px 2px;cursor:pointer;font:700 11px/1.1 Archivo,sans-serif;
+  background:linear-gradient(#efe7d4,#cfc4ad);color:#1d1510;box-shadow:0 4px 0 #6f6656,0 6px 4px #0009;transform:perspective(200px) rotateX(16deg);transition:transform .06s,box-shadow .06s}
+.tab[aria-pressed=true]{background:linear-gradient(#fff7e4,#efe4c8);transform:perspective(200px) rotateX(-14deg) translateY(3px);box-shadow:0 1px 0 #6f6656,0 2px 2px #0009}
+.tab.red{background:linear-gradient(#c43a2a,#8e1b1b);color:#fbeee2;box-shadow:0 4px 0 #4a0d0d,0 6px 4px #0009}
+.tab.red[aria-pressed=true]{background:linear-gradient(#e0563f,#b22a1f);box-shadow:0 1px 0 #4a0d0d,0 2px 2px #0009}
+.desk{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff14}
+.ctl{display:flex;flex-direction:column;font-size:12px;font-weight:600;gap:2px;color:#e2d6c0}
+.ctl input{width:104px;accent-color:var(--amber);height:28px}
+.ctl output{font-weight:400;color:#a99c86}
+.seg{display:flex;gap:4px}
+.seg button,.oct button{font:600 13px Archivo,sans-serif;min-height:44px;padding:0 11px;border:0;border-radius:5px;cursor:pointer;background:#2c2622;color:#efe6da;box-shadow:0 3px 0 #000}
+.seg button[aria-pressed=true]{background:var(--amber);color:#1d1510;transform:translateY(2px);box-shadow:0 1px 0 #000}
+.oct{display:flex;align-items:center;gap:6px}.oct button{width:44px;font-size:20px;padding:0}
+.oct button:disabled{opacity:.4;cursor:default}.oct output{min-width:5.5em;text-align:center}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.mans{position:relative;margin-top:14px}
+.man{display:flex;gap:8px;align-items:stretch}
+.man+.man{margin-top:10px}
+.felt{height:8px;background:var(--felt);box-shadow:inset 0 2px 3px #0008;border-radius:2px}
+.pre{display:flex;gap:2px;flex:0 0 auto;width:clamp(96px,13%,150px)}
+.pre button{flex:1;border:0;border-radius:0 0 3px 3px;cursor:pointer;background:linear-gradient(#2a2420,#0c0a09 85%);color:#efe6da;
+  font:700 11px Archivo,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-shadow:inset 0 -3px 0 #ffffff14}
+.pre button[aria-pressed=true]{background:linear-gradient(#0c0a09,#000);color:var(--amber)}
+.pre.lo{visibility:hidden}
+.kb{position:relative;display:flex;flex:1;user-select:none;touch-action:none;height:clamp(110px,15vw,160px)}
+.key{position:relative;flex:1;background:linear-gradient(#fffaf0,var(--ivory) 80%,#e2d9c5);border:1px solid #7a6a55;border-top:0;border-radius:0 0 3px 3px;cursor:pointer}
+.key.blk{position:absolute;top:0;height:62%;z-index:2;background:linear-gradient(#3a302a,#100c0a 85%);border-color:#000}
+.key.on{background:linear-gradient(#e6decb,#d6cab0)}.key.blk.on{background:#000}
+.key b{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:600 9px Archivo,sans-serif;color:#8a7a66}
+.pedl{display:flex;justify-content:center;margin-top:18px}
+.pb{width:min(100%,520px);height:clamp(80px,11vw,110px);background:#1a0f08;padding:0 4px 6px;border-radius:0 0 6px 6px;flex:none}
+.pb .key{background:linear-gradient(#b98a5a,#9c7046 70%,#7b5533);border-color:#2b1a10;margin:0 2px}
+.pb .key.blk{height:55%;background:linear-gradient(#2b1d14,#0c0805);border-color:#000;margin:0}
+.pb .key.on{background:linear-gradient(#8b6440,#6d4b2c)}.pb .key.blk.on{background:#000}
+.pb .key b{color:#f0dcc0aa}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 32px;margin-top:22px;color:var(--mute);font-size:15px}
+.help h2{font:400 22px/1.2 "DM Serif Display",serif;color:var(--ink);margin:0 0 4px}
+kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+#start{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0c0806d9;border-radius:6px;color:var(--ivory);
+  font:400 26px "DM Serif Display",serif;border:0;cursor:pointer;width:100%}
+#start[hidden]{display:none}
+@media(max-width:700px){.db{width:24px;height:120px}.db .knob{height:24px;font-size:8px}.bars{gap:3px}.key b{display:none}.pre{width:72px}}
+@media(prefers-reduced-motion:reduce){.tab,.db .shaft{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Jammond</h1>
+  <p class="lede">A spinet tonewheel organ in the spirit of the 1960s Hammond M-102, synthesised live in your browser: 91 spinning tone wheels, drawbars, touch percussion, scanner vibrato and chorus, spring reverb and an optional rotary speaker.</p>
+  <div class="org">
+    <div class="panel">
+      <div class="badge"><span class="lamp" id="lamp"></span>Jammond</div>
+      <div class="row">
+        <div class="sec"><h2>Upper drawbars</h2><div class="bars" id="dbU"></div><div class="reg" id="regU"></div></div>
+        <div class="sec"><h2>Percussion</h2><div class="tabs" id="perc"></div></div>
+        <div class="sec"><h2>Lower drawbars</h2><div class="bars" id="dbL"></div><div class="reg" id="regL"></div></div>
+        <div class="sec"><h2>Vibrato</h2><div class="tabs" id="vib"></div>
+          <div class="seg" id="vc" role="group" aria-label="Vibrato and chorus setting" style="margin-top:10px"></div></div>
+      </div>
+      <div class="desk">
+        <label class="ctl">Swell pedal <input id="swell" type="range" min="0" max="1" step="0.01" value="0.8"><output id="swellO"></output></label>
+        <label class="ctl">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"><output id="volO"></output></label>
+        <label class="ctl">Pedal volume <input id="pvol" type="range" min="0" max="1" step="0.01" value="0.7"><output id="pvolO"></output></label>
+        <label class="ctl">Reverb <input id="rev" type="range" min="0" max="1" step="0.01" value="0.3"><output id="revO"></output></label>
+        <label class="ctl">Drive <input id="drive" type="range" min="0" max="1" step="0.01" value="0.35"><output id="driveO"></output></label>
+        <label class="ctl">Key click <input id="click" type="range" min="0" max="1" step="0.01" value="0.5"><output id="clickO"></output></label>
+        <div class="ctl" role="group" aria-labelledby="rotL"><span id="rotL">Rotary speaker</span><div class="seg" id="rot"></div></div>
+        <div class="ctl" role="group" aria-labelledby="ckL"><span id="ckL">Computer keys play</span><div class="seg" id="ck"></div></div>
+        <div class="ctl" role="group" aria-labelledby="octL"><span id="octL">Octave</span>
+          <div class="oct"><button id="octDn" aria-label="Move computer keys an octave lower">−</button><output id="octO" aria-live="polite"></output><button id="octUp" aria-label="Move computer keys an octave higher">+</button></div></div>
+      </div>
+    </div>
+    <div class="mans">
+      <div class="felt"></div>
+      <div class="man"><div class="pre" id="pre" role="group" aria-label="Preset keys"></div><div class="kb" id="kbU" aria-label="Upper manual"></div></div>
+      <div class="man"><div class="pre lo" aria-hidden="true"></div><div class="kb" id="kbL" aria-label="Lower manual"></div></div>
+      <button id="start">Click Start to spin up the tone wheels</button>
+    </div>
+    <div class="pedl"><div class="kb pb" id="pb" aria-label="Pedalboard"></div></div>
+  </div>
+  <div class="help">
+    <div><h2>Drawbars</h2>Each drawbar adds one pipe-length of sine tone, from 16′ (an octave below) to 1′ (three octaves above). Drag them down to pull them out, or focus one and use the arrow keys or <kbd>0</kbd>–<kbd>8</kbd>. The numbers under each set are the classic registration code.</div>
+    <div><h2>Play</h2>Click or touch both manuals and the pedals. Computer keys <kbd>A</kbd>–<kbd>'</kbd> and <kbd>W E T Y U O P</kbd> play the manual you choose; <kbd>Z</kbd>/<kbd>X</kbd> move an octave and <kbd>M</kbd> swaps manual. The reverse-coloured keys left of the upper manual are presets <kbd>1</kbd>–<kbd>6</kbd>; <kbd>R</kbd> cycles the rotary speaker.</div>
+    <div><h2>MIDI</h2>In Chrome, channel 1 plays the upper manual (notes below F3 fall to the lower one), channel 2 the lower and channel 3 the pedals. The expression pedal (CC 11 or 7) works the swell and the mod wheel switches the rotary speaker between slow and fast.</div>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=m=>NAMES[m%12]+(Math.floor(m/12)-1),isBlack=m=>[1,3,6,8,10].includes(m%12);
+const ULO=53,UHI=96,LLO=41,LHI=84,PLO=36,PHI=48;   // upper F3–C7, lower F2–C6, pedals C–C (sounding at 16′)
+const FEET=['16′','5⅓′','8′','4′','2⅔′','2′','1⅗′','1⅓′','1′'],OFF=[-12,7,0,12,19,24,28,31,36],COL=['br','br','wh','wh','bk','wh','bk','bk','wh'];
+// gear ratios of the twelve tone-wheel pairs (C … B); a wheel's frequency is 20 rev/s × teeth × ratio
+const RATIO=[85/104,71/82,67/73,105/108,103/100,84/77,74/64,98/80,96/74,88/64,67/46,108/70];
+const PRESETS=[{n:'Mellow',u:'008600000'},{n:'Jazz',u:'888000000'},{n:'Rock',u:'888800000'},{n:'Ballad',u:'838000000'},{n:'Bright',u:'808008008'},{n:'Full',u:'888888888'}];
+const VC=['V1','V2','V3','C1','C2','C3'];
+const KEYMAP=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon','Quote'];
+const BASE={u:60,l:48},SH=1;
+const save=(k,v)=>{try{localStorage.setItem('jd-'+k,JSON.stringify(v))}catch(e){}};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('jd-'+k));return v??d}catch(e){return d}};
+
+const st=Object.assign({u:[0,0,8,8,8,0,0,0,0],l:[0,0,8,6,0,0,0,0,0],perc:false,soft:false,fast:true,third:true,vu:true,vl:false,vc:4,rot:0,ck:'u',shift:0},load('st',{}));
+let ctx,wheels=[],bus={u:[],l:[]},upDraw,upMix,loMix,pedBus,percBus,scanIn,scanDel,chorusDry,vibD={},vibW={},pre,shaper,swellG,master,revSend,spring,noiseBuf,rotIn,rotDry,rotWet,hornLfo,drumLfo,leakG;
+const voices=new Map(),down=new Map();
+
+/* ---- UI ---- */
+function drawbars(el,man){
+  el.innerHTML=FEET.map((f,i)=>`<div class="db ${COL[i]}" role="slider" tabindex="0" aria-label="${man==='u'?'Upper':'Lower'} ${f} drawbar" aria-valuemin="0" aria-valuemax="8" data-i="${i}">
+    <div class="slotl"></div><div class="shaft"></div><div class="knob">${f}</div></div>`).join('');
+  el.querySelectorAll('.db').forEach(d=>{const i=+d.dataset.i;
+    const set=v=>{v=Math.max(0,Math.min(8,v));if(st[man][i]!==v){st[man][i]=v;changed()}};
+    const at=e=>{const r=d.getBoundingClientRect();set(Math.round((e.clientY-r.top-15)/(r.height-30)*8))};
+    d.addEventListener('pointerdown',e=>{d.setPointerCapture(e.pointerId);d.focus();at(e)});
+    d.addEventListener('pointermove',e=>{if(d.hasPointerCapture(e.pointerId))at(e)});
+    d.addEventListener('keydown',e=>{const k=e.key;
+      if(k==='ArrowDown'||k==='ArrowRight')set(st[man][i]+1);else if(k==='ArrowUp'||k==='ArrowLeft')set(st[man][i]-1);
+      else if(/^[0-8]$/.test(k))set(+k);else if(k==='Home')set(0);else if(k==='End')set(8);else return;
+      e.preventDefault();e.stopPropagation()});
+  });
+}
+drawbars($('dbU'),'u');drawbars($('dbL'),'l');
+const tab=(id,label,red)=>`<button class="tab ${red?'red':''}" data-t="${id}" aria-pressed="false">${label}</button>`;
+$('perc').innerHTML=tab('perc','Perc on',1)+tab('soft','Soft')+tab('fast','Fast')+tab('third','Third');
+$('vib').innerHTML=tab('vu','Vib upper',1)+tab('vl','Vib lower',1);
+$('vc').innerHTML=VC.map((v,i)=>`<button data-v="${i}" aria-pressed="false">${v}</button>`).join('');
+$('rot').innerHTML=['Off','Slow','Fast'].map((v,i)=>`<button data-r="${i}" aria-pressed="false">${v}</button>`).join('');
+$('ck').innerHTML=`<button data-k="u" aria-pressed="false">Upper</button><button data-k="l" aria-pressed="false">Lower</button>`;
+$('pre').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}" title="${p.n}: ${p.u}" aria-label="Preset ${i+1}: ${p.n}" aria-pressed="false">${i+1}</button>`).join('');
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.t]=!st[b.dataset.t];changed()}));
+$('vc').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.vc=+b.dataset.v;changed()}});
+$('rot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.rot=+b.dataset.r;changed()}});
+$('ck').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCk(b.dataset.k)});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)preset(+b.dataset.p)});
+function preset(i){st.u=[...PRESETS[i].u].map(Number);changed()}
+
+function keys(el,lo,hi,man){
+  const whites=[],map=new Map();for(let m=lo;m<=hi;m++)if(!isBlack(m))whites.push(m);
+  el.innerHTML=whites.map(m=>`<div class="key" data-d="${man}" data-m="${m}"><b>${m%12===0?nm(m):''}</b></div>`).join('');
+  const w=100/whites.length;
+  for(let m=lo;m<=hi;m++)if(isBlack(m)){const i=whites.indexOf(m-1)+1;
+    el.insertAdjacentHTML('beforeend',`<div class="key blk" data-d="${man}" data-m="${m}" style="left:${i*w-w*.3}%;width:${w*.6}%"></div>`)}
+  el.querySelectorAll('.key').forEach(k=>map.set(+k.dataset.m,k));return map;
+}
+const KEYS={u:keys($('kbU'),ULO,UHI,'u'),l:keys($('kbL'),LLO,LHI,'l'),p:keys($('pb'),PLO,PHI,'p')};
+const RANGE={u:[ULO,UHI],l:[LLO,LHI],p:[PLO,PHI]};
+
+function show(){
+  for(const man of['u','l']){
+    document.querySelectorAll(`#db${man.toUpperCase()} .db`).forEach((d,i)=>{const v=st[man][i];
+      d.querySelector('.shaft').style.height=`calc(${v/8} * (100% - 30px))`;d.querySelector('.knob').style.top=`calc(${v/8} * (100% - 30px))`;
+      d.setAttribute('aria-valuenow',v)});
+    const r=st[man].join('');$('reg'+man.toUpperCase()).textContent=r.slice(0,2)+' '+r.slice(2,6)+' '+r.slice(6);
+  }
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.t]));
+  document.querySelectorAll('#vc button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.vc));
+  document.querySelectorAll('#rot button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.rot));
+  document.querySelectorAll('#ck button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.ck));
+  const u=st.u.join('');document.querySelectorAll('#pre button').forEach((b,i)=>b.setAttribute('aria-pressed',PRESETS[i].u===u));
+  const lo=BASE[st.ck]+12*st.shift;$('octO').textContent=nm(lo)+'–'+nm(lo+17);
+  $('octDn').disabled=st.shift<=-SH;$('octUp').disabled=st.shift>=SH;
+  for(const id of['swell','vol','pvol','rev','drive','click'])$(id+'O').textContent=Math.round($(id).value*100)+'%';
+}
+function changed(){show();save('st',st);applyControls()}
+function setCk(k){if(k===st.ck)return;releaseKeys();st.ck=k;changed()}
+
+/* ---- Audio engine ---- */
+const dbLevel=v=>v?10**((v-8)*3/20):0;   // each drawbar step is about 3 dB
+function gain(v){const g=ctx.createGain();g.gain.value=v;return g}
+function filt(type,f,q=.7){const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b}
+function wheelHz(w){ // tone wheels 1–84 from the gear table; 85–91 run an octave above 73–79
+  if(w>84)return wheelHz(w-12)*2;
+  const i=w-1,teeth=2**(Math.floor(i/12)+1);return 20*teeth*RATIO[i%12]}
+function init(){
+  if(ctx){ctx.resume();return}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+  {const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  // output: preamp drive → swell → speaker (internal, or rotary) → master, with a spring reverb send
+  pre=gain(1);shaper=ctx.createWaveShaper();shaper.oversample='2x';
+  swellG=gain(1);master=gain(.7);
+  const tone=filt('lowpass',6500),hp=filt('highpass',45),comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;
+  pre.connect(shaper).connect(swellG).connect(hp).connect(tone);
+  rotDry=gain(1);rotWet=gain(0);tone.connect(rotDry).connect(master);
+  tone.connect(rotIn=gain(1));rotary(rotIn).connect(rotWet).connect(master);
+  spring=ctx.createConvolver();spring.buffer=springIR();revSend=gain(0);
+  tone.connect(revSend).connect(filt('highpass',300)).connect(spring).connect(master);
+  master.connect(comp).connect(ctx.destination);
+  // manuals: per-drawbar buses, then vibrato/chorus scanner routing
+  upMix=gain(1);loMix=gain(1);upDraw=gain(1);upDraw.connect(upMix);
+  for(const man of['u','l'])for(let i=0;i<9;i++){const g=gain(0);g.connect(man==='u'?upDraw:loMix);bus[man].push(g)}
+  percBus=gain(1);percBus.connect(upMix);
+  pedBus=gain(.7);pedBus.connect(filt('lowpass',700)).connect(pre);
+  scanIn=gain(1);scanDel=ctx.createDelay(.02);scanDel.delayTime.value=.004;chorusDry=gain(0);
+  const lfo=ctx.createOscillator();lfo.type='triangle';lfo.frequency.value=6.8;const depth=gain(0);lfo.connect(depth).connect(scanDel.delayTime);lfo.start();
+  scanDel._depth=depth;
+  scanIn.connect(scanDel).connect(pre);scanIn.connect(chorusDry).connect(pre);
+  for(const[man,mix]of[['u',upMix],['l',loMix]]){vibD[man]=gain(1);vibW[man]=gain(0);mix.connect(vibD[man]).connect(pre);mix.connect(vibW[man]).connect(scanIn)}
+  // the 91 tone wheels: always turning, spinning up to speed from a standstill, with a faint leakage hum
+  leakG=gain(.00012);leakG.connect(pre);
+  const now=ctx.currentTime;
+  for(let w=1;w<=91;w++){const o=ctx.createOscillator();const f=wheelHz(w);
+    o.frequency.setValueAtTime(f*.25,now);o.frequency.exponentialRampToValueAtTime(f,now+1.4);
+    o.start(now);wheels[w]=o;if(w>36)o.connect(leakG)}
+  applyControls();
+  ctx.onstatechange=motor;motor();
+  for(const v of voices.values())contacts(v);
+}
+function motor(){const r=ctx.state==='running';$('lamp').classList.toggle('on',r);$('start').hidden=r}
+// a rotary cabinet: a horn (treble, fast, with Doppler) and a drum (bass, slower), each speeding up and slowing down with inertia
+function rotary(input){
+  const out=ctx.createChannelMerger(2),L=gain(1),R=gain(1);L.connect(out,0,0);R.connect(out,0,1);
+  hornLfo=ctx.createOscillator();hornLfo.frequency.value=.8;drumLfo=ctx.createOscillator();drumLfo.frequency.value=.65;
+  const horn=filt('highpass',800),drum=filt('lowpass',800);input.connect(horn);input.connect(drum);
+  for(const[side,sgn]of[[L,1],[R,-1]]){
+    const d=ctx.createDelay(.01);d.delayTime.value=.0015;const dm=gain(.0004*sgn);hornLfo.connect(dm).connect(d.delayTime);
+    const a=gain(.7),am=gain(.3*sgn);hornLfo.connect(am).connect(a.gain);horn.connect(d).connect(a).connect(side);
+    const b=gain(.8),bm=gain(.18*sgn);drumLfo.connect(bm).connect(b.gain);drum.connect(b).connect(side);
+  }
+  hornLfo.start();drumLfo.start();return out;
+}
+// a spring reverb tank: a dense, metallic, slightly ringing decay
+function springIR(){
+  const sr=ctx.sampleRate,len=Math.floor(sr*2.4),b=ctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);
+    const partials=Array.from({length:40},()=>({f:300+Math.random()*2700,tc:.3+Math.random()*.8,ph:Math.random()*6.28,gl:1-Math.random()*.15}));
+    for(let i=0;i<len;i++){const t=i/sr;let s=(Math.random()*2-1)*.35*Math.exp(-t/.45);
+      for(const p of partials)s+=Math.sin(p.ph+6.283*p.f*t*(1-(1-p.gl)*t/2.4))*Math.exp(-t/p.tc)*.05;
+      d[i]=s*(1+.45*Math.cos(6.283*t/.031))*Math.min(1,t/.004)}}
+  return b;
+}
+function driveCurve(k){const n=2048,c=new Float32Array(n),a=1+k*7;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(a*x)/Math.tanh(a)}return c}
+let lastDrive=-1;
+function applyControls(){
+  if(!ctx)return;const n=ctx.currentTime,T=(p,v,tc=.03)=>p.setTargetAtTime(v,n,tc);
+  for(const man of['u','l'])st[man].forEach((v,i)=>T(bus[man][i].gain,(man==='u'&&i===8&&st.perc?0:dbLevel(v))*.07));  // percussion borrows the 1′ drawbar
+  T(upDraw.gain,st.perc&&!st.soft?.7:1);           // normal-volume percussion takes a little from the drawbars
+  T(swellG.gain,.12+.88*+$('swell').value);T(master.gain,+$('vol').value);T(pedBus.gain,+$('pvol').value*1.1);
+  T(revSend.gain,+$('rev').value*.9);
+  const dr=+$('drive').value;if(dr!==lastDrive){shaper.curve=driveCurve(dr);lastDrive=dr;T(pre.gain,.7+dr*.8)}
+  const vc=st.vc%3,ch=st.vc>=3;T(scanDel._depth.gain,[.00025,.0005,.001][vc]);T(chorusDry.gain,ch?.8:0);
+  for(const man of['u','l']){const on=st[man==='u'?'vu':'vl'];T(vibD[man].gain,on?0:1);T(vibW[man].gain,on?(ch?.6:1):0)}
+  const r=st.rot;T(rotDry.gain,r?0:1,.05);T(rotWet.gain,r?1:0,.05);
+  const up=r===2;hornLfo.frequency.setTargetAtTime(up?6.8:.8,n,up?.35:.6);drumLfo.frequency.setTargetAtTime(up?5.9:.65,n,up?1.4:1.8);
+}
+['swell','vol','pvol','rev','drive','click'].forEach(id=>{$(id).value=load(id,$(id).value);$(id).addEventListener('input',()=>{save(id,$(id).value);show();applyControls()})});
+
+function keyClick(){
+  const lvl=+$('click').value*.12;if(!lvl)return;
+  const now=ctx.currentTime,n=ctx.createBufferSource();n.buffer=noiseBuf;
+  const g=gain(0),bp=filt('bandpass',1500+Math.random()*3000,1.2);n.connect(bp).connect(g).connect(pre);
+  g.gain.setValueAtTime(lvl,now);g.gain.setTargetAtTime(0,now+.001,.004);n.start(now,Math.random()*.9);n.stop(now+.05);
+}
+// connect a held key's contacts to the turning wheels: nine busbar contacts per manual key, closing a few ms apart
+let percArm=true,percT=-1;
+function contacts(v){
+  const now=ctx.currentTime;v.g=[];
+  const link=(w,dest,lvl)=>{while(w<1)w+=12;while(w>91)w-=12;const g=gain(0);wheels[w].connect(g);g.connect(dest);
+    const t=now+Math.random()*.004;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+.0015);v.g.push([w,g]);return g};
+  if(v.man==='p'){link(v.m-35,pedBus,.5);link(v.m-23,pedBus,.22);link(v.m-16,pedBus,.05)}
+  else OFF.forEach((o,i)=>link(v.m-23+o,bus[v.man][i],1));
+  if(v.man==='u'&&st.perc&&(percArm||now-percT<.03)){ // single-trigger percussion: only after every upper key was let go
+    if(percArm){percArm=false;percT=now}
+    const g=gain(0);let w=v.m-23+(st.third?19:12);while(w>91)w-=12;wheels[w].connect(g);g.connect(percBus);
+    const pk=(st.soft?.5:1)*.09;g.gain.setValueAtTime(pk,now);g.gain.setTargetAtTime(0,now+.003,st.fast?.09:.42);v.g.push([w,g]);
+  }
+  keyClick();
+}
+function uncontact(v){
+  const now=ctx.currentTime;for(const[w,g]of v.g){const t=now+Math.random()*.003;g.gain.cancelScheduledValues(now);
+    g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,v.man==='p'?.012:.002);
+    setTimeout(()=>{try{wheels[w].disconnect(g)}catch(e){}},200)}
+  keyClick();
+}
+// src names who is holding the key ('p'+pointerId, 'k'+key code, 'midi'), so one input letting go doesn't stop another
+function noteOn(man,m,src){
+  const[lo,hi]=RANGE[man];if(m<lo||m>hi)return;
+  const k=man+m,held=voices.get(k);if(held){held.by.add(src);return}
+  const v={man,m,by:new Set([src]),el:KEYS[man].get(m),g:[]};voices.set(k,v);v.el?.classList.add('on');
+  if(ctx)contacts(v);
+}
+function noteOff(man,m,src){
+  const k=man+m,v=voices.get(k);if(!v)return;
+  if(src!=null){v.by.delete(src);if(v.by.size)return}
+  voices.delete(k);v.el?.classList.remove('on');if(ctx)uncontact(v);
+  if(man==='u'&&![...voices.values()].some(x=>x.man==='u'))percArm=true;
+}
+
+/* ---- Input: pointer ---- */
+$('start').addEventListener('click',init);
+const ptr=new Map();
+for(const el of[$('kbU'),$('kbL'),$('pb')]){
+  el.addEventListener('pointerdown',e=>{init();try{el.setPointerCapture(e.pointerId)}catch(x){}move(e)});
+  el.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)||e.buttons)move(e)});
+  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,e=>{const o=ptr.get(e.pointerId);if(o)noteOff(o.d,o.m,'p'+e.pointerId);ptr.delete(e.pointerId)}));
+}
+function move(e){
+  const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key'),old=ptr.get(e.pointerId),id='p'+e.pointerId;
+  const n=k?{d:k.dataset.d,m:+k.dataset.m}:null;
+  if(old&&n&&old.d===n.d&&old.m===n.m)return;if(!old&&!n)return;
+  if(old)noteOff(old.d,old.m,id);
+  if(n){ptr.set(e.pointerId,n);noteOn(n.d,n.m,id)}else ptr.delete(e.pointerId);
+}
+
+/* ---- Input: computer keyboard ---- */
+function releaseKeys(){for(const[c,{man,p}]of down)noteOff(man,p,'k'+c);down.clear()}
+function setShift(n){n=Math.max(-SH,Math.min(SH,n));if(n===st.shift)return;releaseKeys();st.shift=n;changed()}
+$('octDn').addEventListener('click',()=>setShift(st.shift-1));
+$('octUp').addEventListener('click',()=>setShift(st.shift+1));
+addEventListener('keydown',e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,.db'))return;
+  const c=e.code,i=KEYMAP.indexOf(c),d=/^(Digit|Numpad)(\d)$/.exec(c);
+  if(i>=0){init();const p=BASE[st.ck]+i+12*st.shift;down.set(c,{man:st.ck,p});noteOn(st.ck,p,'k'+c);e.preventDefault()}
+  else if(c==='KeyZ')setShift(st.shift-1);
+  else if(c==='KeyX')setShift(st.shift+1);
+  else if(c==='KeyM')setCk(st.ck==='u'?'l':'u');
+  else if(c==='KeyR'){st.rot=(st.rot+1)%3;changed()}
+  else if(d&&+d[2]>=1&&+d[2]<=PRESETS.length)preset(+d[2]-1);
+});
+addEventListener('keyup',e=>{const c=e.code;if(down.has(c)){const{man,p}=down.get(c);noteOff(man,p,'k'+c);down.delete(c)}});
+addEventListener('blur',()=>{[...voices.values()].forEach(v=>noteOff(v.man,v.m));down.clear();ptr.clear()});
+
+/* ---- Input: Web MIDI (Chrome) ---- */
+if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{
+  const hook=()=>a.inputs.forEach(inp=>inp.onmidimessage=ev=>{
+    const[s,n,v]=ev.data,c=s&0xf0,ch=s&0x0f;
+    let man=ch===1?'l':ch===2?'p':'u';if(man==='u'&&n<ULO)man='l';if(man==='p'&&n<PLO)man=null;
+    if(c===0x90&&v>0&&man){init();noteOn(man,n,'midi')}else if((c===0x80||(c===0x90&&v===0))&&man)noteOff(man,n,'midi');
+    else if(c===0xb0&&(n===7||n===11)){$('swell').value=v/127;show();applyControls()}
+    else if(c===0xb0&&n===1){const r=v>=64?2:1;if(st.rot!==r){st.rot=r;changed()}}
+  });hook();a.onstatechange=hook;
+}).catch(()=>{});
+show();
+}
+</script>
+</body>
+</html>
